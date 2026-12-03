@@ -421,7 +421,6 @@
         console.error("[SupportEngine] Send message error:", error);
         return null;
       }
-      }
 
       // Update ticket last_message
       const displaySnippet = voiceMeta.transcription 
