@@ -400,14 +400,25 @@
         created_at: new Date().toISOString()
       };
 
-      const { data, error } = await sb.from('support_messages')
+      let { data, error } = await sb.from('support_messages')
         .insert([payload])
         .select()
         .single();
 
+      if (error && error.code === 'PGRST204') {
+        const { voice_duration, voice_transcription, ...safePayload } = payload;
+        const retry = await sb.from('support_messages')
+          .insert([safePayload])
+          .select()
+          .single();
+        data = retry.data;
+        error = retry.error;
+      }
+
       if (error) {
         console.error("[SupportEngine] Send message error:", error);
         return null;
+      }
       }
 
       // Update ticket last_message
