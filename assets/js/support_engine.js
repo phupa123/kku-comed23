@@ -714,28 +714,20 @@
         fileToUpload = await this.compressImage(file);
       }
 
-      return new Promise((resolve, reject) => {
-        window.MultiCloudUploader.uploadFile(fileToUpload, {
-          preferredProvider: 'catbox',
-          priorityProviders: ['catbox', 'imgbb', 'cloudinary'],
-          onProgress: (percent) => {
-            if (typeof onProgress === 'function') onProgress(percent);
-          },
-          onSuccess: (result) => {
-            resolve({
-              url: result.directUrl || result.url,
-              name: file.name,
-              size: fileToUpload.size,
-              type: fileToUpload.type,
-              provider: result.provider
-            });
-          },
-          onError: (err) => {
-            console.error("[SupportEngine] Media upload failed:", err);
-            reject(err);
-          }
-        });
+      const result = await window.MultiCloudUploader.upload(fileToUpload, {
+        preferredProvider: 'imgbb',
+        priorityProviders: ['imgbb', 'cloudinary'],
+        onProgress: (percent) => {
+          if (typeof onProgress === 'function') onProgress(percent);
+        }
       });
+      return {
+        url: result.directUrl || result.url,
+        name: file.name,
+        size: fileToUpload.size,
+        type: fileToUpload.type,
+        provider: result.provider
+      };
     }
 
     unsubscribe() {
