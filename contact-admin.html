@@ -43,6 +43,23 @@
         }
       }
     }
+    async function uploadKBImage(input) {
+      const file = input.files?.[0];
+      if (!file || !window.MultiCloudUploader) return;
+      const ans = document.getElementById('articleAnswer');
+      try {
+        const res = await window.MultiCloudUploader.upload(file, { priorityProviders: ['imgbb', 'cloudinary'] });
+        const url = res?.directUrl || res?.url;
+        if (url && ans) {
+          ans.value = (ans.value ? ans.value + '\n' : '') + `![${file.name}](${url})`;
+        }
+      } catch (e) {
+        alert('อัปโหลดรูปไม่สำเร็จ: ' + e.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
     function renderAIQuotaDashboard() {
       const today = new Date().toISOString().slice(0, 10);
       const raw = JSON.parse(localStorage.getItem('COMED_AI_USAGE_STATS') || '{}');
@@ -361,6 +378,13 @@
 
         <div>
           <label class="font-bold text-slate-700 block mb-1">คำตอบทางการ</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-bold text-slate-700">คำตอบ (รองรับ Markdown &amp; รูปภาพ)</label>
+            <label class="px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-700 text-[11px] font-semibold cursor-pointer transition">
+              <span>📷 อัปโหลดรูปแทรกในคำตอบ</span>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadKBImage(this)">
+            </label>
+          </div>
           <textarea id="articleAnswer" rows="4" required class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium" placeholder="ใส่เนื้อหาคำตอบที่ละเอียดและถูกต้อง..."></textarea>
         </div>
 
@@ -978,6 +1002,23 @@
       if (diffHour < 24) return `${diffHour} ชม. ที่แล้ว`;
       return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
     }
+    async function uploadKBImage(input) {
+      const file = input.files?.[0];
+      if (!file || !window.MultiCloudUploader) return;
+      const ans = document.getElementById('articleAnswer');
+      try {
+        const res = await window.MultiCloudUploader.upload(file, { priorityProviders: ['imgbb', 'cloudinary'] });
+        const url = res?.directUrl || res?.url;
+        if (url && ans) {
+          ans.value = (ans.value ? ans.value + '\n' : '') + `![${file.name}](${url})`;
+        }
+      } catch (e) {
+        alert('อัปโหลดรูปไม่สำเร็จ: ' + e.message);
+      } finally {
+        input.value = '';
+      }
+    }
+
     function renderAIQuotaDashboard() {
       const today = new Date().toISOString().slice(0, 10);
       const raw = JSON.parse(localStorage.getItem('COMED_AI_USAGE_STATS') || '{}');
