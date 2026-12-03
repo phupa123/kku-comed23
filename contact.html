@@ -910,13 +910,20 @@
 
         try {
           if (window.ComedSupportEngine) {
-            const uploaded = await window.ComedSupportEngine.uploadMediaAttachment(mediaToSend);
-            attachments.push({
-              type: mediaToSend.type.startsWith('image/') ? 'image' : (mediaToSend.type.startsWith('video/') ? 'video' : 'file'),
-              url: uploaded.url,
-              name: mediaToSend.name,
-              size: uploaded.size
+            const uploaded = await window.ComedSupportEngine.uploadMediaAttachment(mediaToSend, (pct) => {
+              if (progressIndicator) {
+                progressIndicator.innerHTML = `<i class="bi bi-arrow-repeat animate-spin"></i> <span>กำลังอัปโหลด... ${pct}%</span>`;
+              }
             });
+            const uploadedUrl = typeof uploaded === 'string' ? uploaded : (uploaded && uploaded.url ? uploaded.url : '');
+            if (uploadedUrl) {
+              attachments.push({
+                type: mediaToSend.type.startsWith('image/') ? 'image' : (mediaToSend.type.startsWith('video/') ? 'video' : 'file'),
+                url: uploadedUrl,
+                name: mediaToSend.name,
+                size: (uploaded && uploaded.size) || mediaToSend.size
+              });
+            }
           }
         } catch(upErr) {
           console.error("Media upload error:", upErr);
