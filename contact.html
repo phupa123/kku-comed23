@@ -902,7 +902,11 @@
       // If there is media, upload it first
       if (mediaToSend) {
         const progressIndicator = document.getElementById('uploadProgressIndicator');
-        if (progressIndicator) progressIndicator.classList.remove('hidden');
+        if (progressIndicator) {
+          progressIndicator.classList.remove('hidden');
+          progressIndicator.classList.add('flex');
+          progressIndicator.innerHTML = `<i class="bi bi-arrow-repeat animate-spin"></i> <span>กำลังอัปโหลดรูปภาพ...</span>`;
+        }
 
         try {
           if (window.ComedSupportEngine) {
@@ -1102,7 +1106,9 @@
       if (chatBox && Array.isArray(msgs)) {
         chatBox.innerHTML = '';
         msgs.forEach(m => {
-          if (typeof appendMessageBubble === 'function') appendMessageBubble(m.sender_type, m.message, m.attachments || []);
+          if (typeof appendMessageBubble === 'function') {
+            appendMessageBubble(m.sender_type, m.sender_name || (m.sender_type === 'user' ? 'คุณ' : 'COMED AI'), m.message, null, null, m.attachments || []);
+          }
         });
       }
       window.ComedSupportEngine.subscribeTicketMessages(ticket.id, (newMsg) => {
