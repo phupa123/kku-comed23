@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment &amp; Upload Preview — KKU COMED 23</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config/supabase_config.js"></script>
+  <script src="assets/js/multi_uploader.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen p-4 sm:p-8 font-sans">
+  <div class="max-w-2xl mx-auto space-y-6">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">Payment &amp; Cloud Upload Preview</h1>
+        <p class="text-xs text-slate-500 mt-0.5">หน้าสำหรับทดสอบการอัปโหลดสลิป (Catbox.moe / ImgBB / Cloudinary) และตรวจสอบการป้องกัน Base64</p>
+      </div>
+      <a href="payment.html" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">กลับหน้า Payment</a>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกผู้ให้บริการ (Provider)</label>
+          <select id="testProvider" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="catbox">Catbox.moe (ผ่าน Worker Proxy)</option>
+            <option value="imgbb">ImgBB</option>
+            <option value="cloudinary">Cloudinary</option>
+            <option value="auto">Auto Failover (Catbox → ImgBB → Cloudinary)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกไฟล์รูปภาพทดสอบ</label>
+          <input type="file" id="testFileInput" accept="image/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-orange-50 file:text-orange-700 file:font-semibold hover:file:bg-orange-100">
+        </div>
+      </div>
+
+      <button onclick="runUploadTest()" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold transition cursor-pointer">
+        เริ่มทดสอบอัปโหลด
+      </button>
+
+      <div id="testStatus" class="hidden p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    async function runUploadTest() {
+      const file = document.getElementById('testFileInput').files[0];
+      const provider = document.getElementById('testProvider').value;
+      const statusEl = document.getElementById('testStatus');
+      if (!file) { alert('กรุณาเลือกไฟล์รูปภาพก่อน'); return; }
+
+      statusEl.classList.remove('hidden');
+      statusEl.innerHTML = `<div class="text-slate-600">⏳ กำลังทดสอบอัปโหลดไปยัง <b>${provider}</b>...</div>`;
+
+      try {
+        const opts = provider === 'auto'
+          ? { priorityProviders: ['catbox', 'imgbb', 'cloudinary'] }
+          : { preferredProvider: provider, priorityProviders: [provider] };
+
+        const res = await window.MultiCloudUploader.upload(file, {
+          ...opts,
+          customName: `Test_Preview_${Date.now()}.png`,
+          onProgress: (pct, msg) => {
+            statusEl.innerHTML = `<div class="text-slate-600">⏳ ${pct}% — ${msg || 'กำลังอัปโหลด...'}</div>`;
+          }
+        });
+
+        if (res && res.url && !res.url.startsWith('data:')) {
+          statusEl.innerHTML = `
+            <div class="text-emerald-700 font-bold">✅ อัปโหลดสำเร็จ! (${res.provider})</div>
+            <div class="break-all text-slate-700">URL: <a href="${res.url}" target="_blank" class="text-orange-600 underline">${res.url}</a></div>
+            <img src="${res.url}" class="mt-2 max-h-48 rounded-lg border border-slate-200">
+          `;
+        } else {
+          statusEl.innerHTML = `<div class="text-rose-600 font-bold">❌ ถูกบล็อก: ระบบไม่อนุญาตให้ใช้ Base64 fallback</div>`;
+        }
+      } catch (err) {
+        statusEl.innerHTML = `<div class="text-rose-600 font-bold">❌ อัปโหลดไม่สำเร็จ: ${err.message}</div>`;
+      }
+    }
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

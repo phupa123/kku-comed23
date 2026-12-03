@@ -1790,7 +1790,7 @@ async function executeSlipSubmission() {
     autoVerified: isVerifiedAuto
   };
 
-  let uploadedSlipUrl = tempSlipDataUrl;
+  let uploadedSlipUrl = '';
   let resolvedSlipProvider = 'local';
 
   // Upload slip to Cloud Providers specified by Admin for this campaign (with Failover)
@@ -1828,6 +1828,17 @@ async function executeSlipSubmission() {
         resolvedSlipProvider = cloudRes.provider || firstProvider;
       }
     } catch (cErr) {
+      console.warn('Cloud upload failed:', cErr);
+    }
+  }
+
+  // Prevent saving raw Base64 (data:image/...) into payments database
+  if (!uploadedSlipUrl || uploadedSlipUrl.startsWith('data:')) {
+    alert('❌ ไม่สามารถอัปโหลดสลิปขึ้น Cloud ได้ในขณะนี้ (ระบบไม่อนุญาตให้บันทึกเป็น Base64) กรุณาลองใหม่อีกครั้ง');
+    const progModal = document.getElementById('modalUploadProgress');
+    if (progModal) progModal.classList.add('hidden');
+    return;
+  }
       console.warn("MultiCloud slip upload fallback:", cErr);
     }
   }

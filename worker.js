@@ -80,14 +80,14 @@ export default {
 
       if (request.method === "POST") {
         try {
-          const contentType = request.headers.get("content-type") || "";
+          const formData = await request.formData();
           const catboxRes = await fetch("https://catbox.moe/user/api.php", {
             method: "POST",
             headers: {
-              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KKU-Comed-Uploader/1.0",
-              "Content-Type": contentType
+              "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+              "Accept": "*/*"
             },
-            body: request.body
+            body: formData
           });
           const text = await catboxRes.text();
           return new Response(text, {
