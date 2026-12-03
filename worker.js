@@ -67,6 +67,46 @@ export default {
       }
     }
 
+    if (path === "/api/ai-chat") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "*"
+          }
+        });
+      }
+      if (request.method === "POST") {
+        try {
+          if (!env.AI) {
+            return new Response(JSON.stringify({ error: "Workers AI binding not configured" }), {
+              status: 501,
+              headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }
+            });
+          }
+          const body = await request.json();
+          const prompt = body.prompt || "";
+          const model = "@cf/meta/llama-3.1-8b-instruct";
+          const aiRes = await env.AI.run(model, {
+            messages: [
+              { role: "system", content: "คุณคือ COMED AI Assistant ผู้ช่วยนักศึกษาสาขาคอมพิวเตอร์ศึกษา มข. ตอบภาษาไทยสุภาพ กระชับ อ่านง่าย ใช้ Markdown ได้" },
+              { role: "user", content: prompt }
+            ]
+          });
+          return new Response(JSON.stringify({ answer: aiRes.response || "", model }), {
+            status: 200,
+            headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }
+          });
+        } catch (aiErr) {
+          return new Response(JSON.stringify({ error: aiErr.message }), {
+            status: 500,
+            headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }
+          });
+        }
+      }
+    }
+
     if (path === "/api/catbox-proxy") {
       if (request.method === "OPTIONS") {
         return new Response(null, {

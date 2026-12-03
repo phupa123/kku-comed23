@@ -325,7 +325,22 @@
         if (geminiRes) return geminiRes;
       }
 
-      // Step 3: Run Pollinations Free AI
+      // Step 3: Try Cloudflare Workers AI (/api/ai-chat - Free, No API Key)
+      try {
+        const cfRes = await fetch('/api/ai-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: userPrompt, attachments })
+        });
+        if (cfRes.ok) {
+          const cfData = await cfRes.json();
+          if (cfData && cfData.answer) {
+            return { answer: cfData.answer.trim(), source: 'workers_ai', model: cfData.model || 'Cloudflare Workers AI' };
+          }
+        }
+      } catch (e) {}
+
+      // Step 4: Run Pollinations Free AI Fallback
       const aiRes = await this.queryPollinationsAI(userPrompt, contextMessages);
       if (aiRes) return aiRes;
 
