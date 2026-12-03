@@ -241,7 +241,7 @@
       if (!key) return null;
 
       try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`;
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`;
         
         let kbContextText = '';
         if (Array.isArray(this.kbArticles) && this.kbArticles.length > 0) {
@@ -272,7 +272,7 @@
           return {
             answer: text.trim(),
             source: 'gemini_flash',
-            model: 'Gemini 1.5 Flash'
+            model: 'Gemini 2.5 Flash'
           };
         }
       } catch (err) {
@@ -285,6 +285,12 @@
      * Hybrid Multi-Tier AI Analysis Engine
      */
     async askSmartAI(userPrompt, contextMessages = []) {
+      const cacheKey = (userPrompt || '').trim().toLowerCase();
+      this._responseCache = this._responseCache || new Map();
+      if (cacheKey && this._responseCache.has(cacheKey)) {
+        return { ...this._responseCache.get(cacheKey), cached: true };
+      }
+
       // Step 1: Knowledge Base Match (Direct hits are formatted with rich text)
       const kbMatch = this.searchKnowledgeBase(userPrompt);
       if (kbMatch && kbMatch.confidence >= 60) {
