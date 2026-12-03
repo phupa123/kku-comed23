@@ -269,6 +269,7 @@
         const data = await res.json();
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) {
+          this.trackAIUsage('gemini', text.length);
           return {
             answer: text.trim(),
             source: 'gemini_flash',
@@ -279,6 +280,19 @@
         console.warn("[SupportEngine] Gemini API error:", err);
       }
       return null;
+    }
+
+    trackAIUsage(source, chars = 0) {
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const raw = JSON.parse(localStorage.getItem('COMED_AI_USAGE_STATS') || '{}');
+        const stats = raw.date === today ? raw : { date: today, geminiCalls: 0, pollinationsCalls: 0, kbHits: 0, estimatedTokens: 0 };
+        if (source === 'gemini') stats.geminiCalls++;
+        else if (source === 'pollinations') stats.pollinationsCalls++;
+        else stats.kbHits++;
+        stats.estimatedTokens += Math.ceil(chars / 3);
+        localStorage.setItem('COMED_AI_USAGE_STATS', JSON.stringify(stats));
+      } catch (e) {}
     }
 
     /**

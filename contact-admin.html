@@ -43,6 +43,22 @@
         }
       }
     }
+    function renderAIQuotaDashboard() {
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = JSON.parse(localStorage.getItem('COMED_AI_USAGE_STATS') || '{}');
+      const stats = raw.date === today ? raw : { geminiCalls: 0, estimatedTokens: 0 };
+      const limit = 1500;
+      const used = stats.geminiCalls || 0;
+      const remainPct = Math.max(0, Math.min(100, Math.round(((limit - used) / limit) * 1000) / 10));
+      const badge = document.getElementById('aiQuotaBadge');
+      const detail = document.getElementById('aiQuotaDetail');
+      const pctText = document.getElementById('aiQuotaPctText');
+      const bar = document.getElementById('aiQuotaBar');
+      if (badge) badge.textContent = `คงเหลือ ${remainPct}%`;
+      if (detail) detail.textContent = `ใช้ไป ${used.toLocaleString()} / ${limit.toLocaleString()} ครั้งวันนี้ (~${(stats.estimatedTokens || 0).toLocaleString()} Tokens)`;
+      if (pctText) pctText.textContent = `${remainPct}%`;
+      if (bar) bar.style.width = `${remainPct}%`;
+    }
   </script>
 
   <!-- Icons & GSAP -->
@@ -262,6 +278,39 @@
 
   <!-- ================= VIEW 2: KNOWLEDGE BASE MANAGER ================= -->
   <main id="viewKB" class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full hidden space-y-6">
+    <!-- AI Quota & Models Dashboard -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">สถานะโควต้า &amp; Model AI ในระบบ</h2>
+          <p class="text-xs text-slate-500">ติดตามการใช้งานรายวัน (Gemini 2.5 Flash Free Tier: 1,500 ครั้ง/วัน)</p>
+        </div>
+        <span id="aiQuotaBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-mono font-bold self-start">คงเหลือ 100%</span>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs text-slate-600 font-mono">
+          <span id="aiQuotaDetail">ใช้ไป 0 / 1,500 ครั้งวันนี้ (~0 Tokens)</span>
+          <span id="aiQuotaPctText">100%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="aiQuotaBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="font-bold text-slate-900">Gemini 2.5 Flash</div>
+          <div class="text-slate-500 mt-0.5">Primary Cloud AI (เร็ว &amp; ฉลาด)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="font-bold text-slate-900">KB + Instant Cache</div>
+          <div class="text-slate-500 mt-0.5">Local Tier (ใช้โควต้า 0%)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="font-bold text-slate-900">Pollinations (openai-fast)</div>
+          <div class="text-slate-500 mt-0.5">Free Fallback (สำรองอัตโนมัติ)</div>
+        </div>
+      </div>
+    </section>
     
     <div class="flex items-center justify-between">
       <div>
@@ -344,6 +393,7 @@
       } catch(e){}
 
       await loadTicketsList();
+      renderAIQuotaDashboard();
       await renderKBArticles();
 
       // Setup Realtime on support_tickets table
@@ -669,6 +719,7 @@
 
       alert(`คุณได้รับเรื่องเคสนี้แล้ว (${adminEmail})`);
       await loadTicketsList();
+      renderAIQuotaDashboard();
       selectTicket(selectedTicket.id);
     }
 
@@ -686,6 +737,7 @@
       await window.ComedSupportEngine.sendMessage(selectedTicket.id, 'system', 'ระบบบริการ', '✅ เจ้าหน้าที่ได้ทำการปิดเคสคำร้องนี้เรียบร้อยแล้ว');
       alert("ปิดเคสคำร้องเรียบร้อย");
       await loadTicketsList();
+      renderAIQuotaDashboard();
     }
 
     // Admin Presence Status Toggle
@@ -925,6 +977,22 @@
       const diffHour = Math.floor(diffMin / 60);
       if (diffHour < 24) return `${diffHour} ชม. ที่แล้ว`;
       return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+    }
+    function renderAIQuotaDashboard() {
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = JSON.parse(localStorage.getItem('COMED_AI_USAGE_STATS') || '{}');
+      const stats = raw.date === today ? raw : { geminiCalls: 0, estimatedTokens: 0 };
+      const limit = 1500;
+      const used = stats.geminiCalls || 0;
+      const remainPct = Math.max(0, Math.min(100, Math.round(((limit - used) / limit) * 1000) / 10));
+      const badge = document.getElementById('aiQuotaBadge');
+      const detail = document.getElementById('aiQuotaDetail');
+      const pctText = document.getElementById('aiQuotaPctText');
+      const bar = document.getElementById('aiQuotaBar');
+      if (badge) badge.textContent = `คงเหลือ ${remainPct}%`;
+      if (detail) detail.textContent = `ใช้ไป ${used.toLocaleString()} / ${limit.toLocaleString()} ครั้งวันนี้ (~${(stats.estimatedTokens || 0).toLocaleString()} Tokens)`;
+      if (pctText) pctText.textContent = `${remainPct}%`;
+      if (bar) bar.style.width = `${remainPct}%`;
     }
   </script>
 
