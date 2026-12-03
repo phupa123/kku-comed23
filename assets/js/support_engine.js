@@ -236,7 +236,7 @@
     /**
      * Tier 3: Google Gemini Free Tier API (Optional high-reasoning engine)
      */
-    async queryGeminiAI(prompt, apiKey) {
+    async queryGeminiAI(prompt, apiKey, attachments = []) {
       const key = apiKey || this.geminiApiKey;
       if (!key) return null;
 
@@ -249,7 +249,9 @@
             this.kbArticles.slice(0, 8).map((a, i) => `- ${a.question}: ${a.answer}`).join('\n');
         }
 
-        const instruction = `คุณคือ COMED AI Assistant ตอบคำถามนี้โดยจัดรูปแบบให้อ่านง่าย มีตัวหนา ลิสต์ข้อย่อย ลิงก์ และตารางเปรียบเทียบเมื่อเหมาะสม:${kbContextText}\n\nคำถาม: "${prompt}"`;
+        const imgUrls = (attachments || []).filter(a => a && a.url && (a.type === 'image' || /\.(jpg|jpeg|png|webp|gif)/i.test(a.url))).map(a => a.url);
+        const imgNote = imgUrls.length > 0 ? `\n[ผู้ใช้แนบรูปภาพมาด้วย: ${imgUrls.join(', ')} กรุณาช่วยอธิบายหรือแนะนำจากบริบทคำถามและรูปภาพ]` : '';
+        const instruction = `คุณคือ COMED AI Assistant ตอบคำถามนี้โดยจัดรูปแบบให้อ่านง่าย มีตัวหนา ลิสต์ข้อย่อย ลิงก์ และตารางเปรียบเทียบเมื่อเหมาะสม:${kbContextText}${imgNote}\n\nคำถาม: "${prompt}"`;
 
         const bodyData = {
           contents: [{ parts: [{ text: instruction }] }],
@@ -298,7 +300,7 @@
     /**
      * Hybrid Multi-Tier AI Analysis Engine
      */
-    async askSmartAI(userPrompt, contextMessages = []) {
+    async askSmartAI(userPrompt, contextMessages = [], attachments = []) {
       const cacheKey = (userPrompt || '').trim().toLowerCase();
       this._responseCache = this._responseCache || new Map();
       if (cacheKey && this._responseCache.has(cacheKey)) {
@@ -319,7 +321,7 @@
 
       // Step 2: Try Gemini if Key available
       if (this.geminiApiKey) {
-        const geminiRes = await this.queryGeminiAI(userPrompt, this.geminiApiKey);
+        const geminiRes = await this.queryGeminiAI(userPrompt, this.geminiApiKey, attachments);
         if (geminiRes) return geminiRes;
       }
 

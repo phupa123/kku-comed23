@@ -942,7 +942,7 @@
       try {
         // Query AI via Multi-Tier Engine
         const queryText = text || (attachments.length > 0 ? 'ส่งไฟล์รูปภาพ/สื่อประกอบ' : '');
-        const aiResponse = await window.ComedSupportEngine.askSmartAI(queryText, currentConversationHistory);
+        const aiResponse = await window.ComedSupportEngine.askSmartAI(queryText, currentConversationHistory, attachments);
         showAiThinking(false);
 
         if (aiResponse && aiResponse.answer) {
