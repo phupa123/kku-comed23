@@ -21,8 +21,8 @@
   // Default keys and fallbacks
   const DEFAULT_CONFIG = {
     activeProvider: 'auto', // 'auto' | 'catbox' | 'imgbb' | 'cloudinary' | 'freeimage'
-    enabledProviders: ['imgbb', 'cloudinary', 'catbox'],
-    providerPriority: ['imgbb', 'cloudinary', 'freeimage', 'catbox'],
+    enabledProviders: ['imgbb', 'cloudinary'],
+    providerPriority: ['imgbb', 'cloudinary', 'freeimage'],
     
     // Auto compression settings
     autoCompress: true,
