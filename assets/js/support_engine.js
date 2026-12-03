@@ -325,6 +325,22 @@
         if (geminiRes) return geminiRes;
       }
 
+      // Step 2.5: Try Groq (/api/groq-chat - Llama 3.3 70B)
+      try {
+        const groqKey = localStorage.getItem('COMED_GROQ_API_KEY') || '';
+        const gRes = await fetch('/api/groq-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: userPrompt, apiKey: groqKey })
+        });
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          if (gData && gData.answer) {
+            return { answer: gData.answer.trim(), source: 'groq_ai', model: gData.model || 'Groq Llama 3.3 70B' };
+          }
+        }
+      } catch (e) {}
+
       // Step 3: Try Cloudflare Workers AI (/api/ai-chat - Free, No API Key)
       try {
         const cfRes = await fetch('/api/ai-chat', {

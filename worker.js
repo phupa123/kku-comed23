@@ -67,6 +67,57 @@ export default {
       }
     }
 
+    if (path === "/api/groq-chat") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, {
+          headers: {
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Methods": "POST, OPTIONS",
+            "Access-Control-Allow-Headers": "*"
+          }
+        });
+      }
+      if (request.method === "POST") {
+        try {
+          const body = await request.json();
+          const apiKey = env.GROQ_API_KEY || body.apiKey || "";
+          if (!apiKey) {
+            return new Response(JSON.stringify({ error: "GROQ_API_KEY not configured" }), {
+              status: 501,
+              headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }
+            });
+          }
+          const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${apiKey}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: "llama-3.3-70b-versatile",
+              messages: [
+                { role: "system", content: "คุณคือ COMED AI Assistant ผู้ช่วยนักศึกษาสาขาคอมพิวเตอร์ศึกษา มข. ตอบภาษาไทยสุภาพ กระชับ อ่านง่าย ใช้ Markdown ได้" },
+                { role: "user", content: body.prompt || "" }
+              ],
+              temperature: 0.6,
+              max_tokens: 1024
+            })
+          });
+          const data = await groqRes.json();
+          const answer = data.choices?.[0]?.message?.content || "";
+          return new Response(JSON.stringify({ answer, model: "Groq Llama 3.3 70B" }), {
+            status: groqRes.ok ? 200 : groqRes.status,
+            headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }
+          });
+        } catch (gErr) {
+          return new Response(JSON.stringify({ error: gErr.message }), {
+            status: 500,
+            headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" }
+          });
+        }
+      }
+    }
+
     if (path === "/api/ai-chat") {
       if (request.method === "OPTIONS") {
         return new Response(null, {
