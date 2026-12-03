@@ -1086,6 +1086,32 @@
     }
 
     // 9. My Tickets History Modal
+    async function switchToTicket(ticketId) {
+      closeMyTicketsModal();
+      if (!window.ComedSupportEngine || !ticketId) return;
+      const sb = window.ComedSupportEngine.getSupabase();
+      if (!sb) return;
+      const { data: ticket } = await sb.from('support_tickets').select('*').eq('id', ticketId).single();
+      if (!ticket) return;
+      activeTicket = ticket;
+      localStorage.setItem('COMED_ACTIVE_TICKET_ID', ticket.id);
+      const tDisplay = document.getElementById('ticketCodeDisplay');
+      if (tDisplay) tDisplay.textContent = ticket.ticket_code;
+      const { data: msgs } = await sb.from('support_messages').select('*').eq('ticket_id', ticket.id).order('created_at', { ascending: true });
+      const chatBox = document.getElementById('chatMessagesContainer');
+      if (chatBox && Array.isArray(msgs)) {
+        chatBox.innerHTML = '';
+        msgs.forEach(m => {
+          if (typeof appendMessageBubble === 'function') appendMessageBubble(m.sender_type, m.message, m.attachments || []);
+        });
+      }
+      window.ComedSupportEngine.subscribeTicketMessages(ticket.id, (newMsg) => {
+        if (newMsg.sender_type !== 'user' && typeof appendMessageBubble === 'function') {
+          appendMessageBubble(newMsg.sender_type, newMsg.message, newMsg.attachments || []);
+        }
+      });
+    }
+
     async function openMyTicketsModal() {
       const modal = document.getElementById('modalMyTickets');
       const container = document.getElementById('myTicketsListContainer');
@@ -1126,15 +1152,15 @@
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-mint-50 text-mint-700 border border-mint-200">กำลังดำเนินการ</span>';
           
           return `
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 hover:border-brand-300 transition">
+            <div onclick="switchToTicket('${t.id}')" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 hover:border-brand-400 hover:bg-white transition cursor-pointer">
               <div class="flex items-center justify-between">
                 <span class="font-mono font-bold text-xs text-brand-700">${t.ticket_code}</span>
                 ${statusBadge}
               </div>
-              <p class="text-xs text-slate-700 line-clamp-2">${escapeHtml(t.last_message || t.topic)}</p>
+              <p class="text-xs font-semibold text-slate-800 line-clamp-2">${escapeHtml(t.last_message || t.topic || 'การสนทนาใหม่')}</p>
               <div class="flex items-center justify-between pt-1 border-t border-slate-200 text-[10px] text-slate-400 font-mono">
                 <span>${new Date(t.created_at).toLocaleDateString('th-TH')}</span>
-                <span class="font-sans font-bold text-slate-600">โหมด: ${t.mode === 'ai' ? 'AI' : 'เจ้าหน้าที่'}</span>
+                <span class="font-sans font-bold text-slate-600">โหมด: ${t.mode === 'ai' ? 'AI' : 'เจ้าหน้าที่'} • คลิกเพื่อเปิด</span>
               </div>
             </div>
           `;
