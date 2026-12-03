@@ -1839,9 +1839,6 @@ async function executeSlipSubmission() {
     if (progModal) progModal.classList.add('hidden');
     return;
   }
-      console.warn("MultiCloud slip upload fallback:", cErr);
-    }
-  }
 
   // Collect and preserve previous slips if this student has uploaded before
   const existingRecord = paymentRecords[studentId] || {};
