@@ -84,7 +84,7 @@ export default {
           const catboxRes = await fetch("https://catbox.moe/user/api.php", {
             method: "POST",
             headers: {
-              "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+              "User-Agent": "curl/8.7.1",
               "Accept": "*/*"
             },
             body: formData

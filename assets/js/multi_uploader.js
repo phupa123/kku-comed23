@@ -705,11 +705,10 @@
       }
       formData.append('fileToUpload', fileObj);
 
-      // Cloudflare Worker Catbox Proxy
+      // Cloudflare Worker Catbox Proxy (fast-failover without slow public proxies)
       const proxies = [
         'https://kku-comed23.edspace.workers.dev/api/catbox-proxy',
-        '/api/catbox-proxy',
-        'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://catbox.moe/user/api.php')
+        '/api/catbox-proxy'
       ];
 
       // Filter out invalid proxies
