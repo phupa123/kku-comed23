@@ -1398,7 +1398,7 @@
 
     function formatMarkdownText(text) {
       if (!text) return '';
-      let out = text;
+      let out = String(text ?? '');
 
       // 1. Markdown Images: ![alt](url) -> responsive rounded image with shadow & preview
       out = out.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s\)]+)\)/g, (match, alt, url) => {
