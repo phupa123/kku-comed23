@@ -442,7 +442,7 @@
           </button>
           
           <!-- Dropdown Real-time Notification Center Panel -->
-          <div id="notifCenterDropdown" class="hidden absolute right-0 top-full mt-2 w-[340px] sm:w-[400px] max-w-[94vw] bg-[#0A0E24]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] z-50 flex flex-col max-h-[520px] overflow-hidden transform-gpu">
+          <div id="notifCenterDropdown" class="hidden fixed left-3 right-3 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[400px] sm:max-w-[94vw] bg-[#0A0E24]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] z-50 flex flex-col max-h-[520px] overflow-hidden transform-gpu">
             
             <!-- Header -->
             <div class="p-3.5 border-b border-white/10 flex items-center justify-between bg-black/40">
@@ -475,11 +475,11 @@
             </div>
 
             <!-- Footer -->
-            <div class="p-2.5 border-t border-white/10 bg-black/50 flex items-center justify-between text-[11px] font-mono text-slate-400">
-              <span class="flex items-center gap-1.5 text-[10px]">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Supabase Realtime</span>
-              </span>
+            <div class="p-2.5 border-t border-white/10 bg-black/50 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+              <a href="notifications.html" class="text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1 transition">
+                <i class="bi bi-arrows-fullscreen text-[10px]"></i>
+                <span>ดูทั้งหมด</span>
+              </a>
               <a href="notification-admin.html" id="linkNotifAdmin" class="text-[#FF7A29] hover:text-orange-300 font-bold flex items-center gap-1 transition">
                 <i class="bi bi-megaphone-fill text-xs"></i>
                 <span>ส่งแจ้งเตือน (Admin)</span>
@@ -519,7 +519,7 @@
         <!-- User Profile & Action System -->
         <div id="userProfileBtnWrap" class="relative flex items-center gap-2">
           <!-- Guest State: Login Button -->
-          <button onclick="openGoogleLoginModal()" id="navUserGuest" class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#B32B19] via-[#E65A19] to-[#FF7A29] text-white text-xs font-bold font-mono transition shadow-[0_0_20px_rgba(230,90,25,0.4)] hover:scale-105 flex items-center gap-1.5 cursor-pointer">
+          <button onclick="openGoogleLoginModal()" id="navUserGuest" class="px-2.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-[#B32B19] via-[#E65A19] to-[#FF7A29] text-white text-[11px] sm:text-xs font-bold font-mono transition shadow-[0_0_20px_rgba(230,90,25,0.4)] hover:scale-105 flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
             <span>เข้าสู่ระบบ</span>
           </button>
@@ -677,7 +677,7 @@
   </div>
 
   <!-- ================= HERO TOP BROADCAST SHOWCASE CAROUSEL (DYNAMIC HERO SLIDER) ================= -->
-  <div id="broadcastHeroContainer" class="pt-6 relative z-20"></div>
+  <div id="broadcastHeroContainer" class="pt-20 relative z-20"></div>
 
   <!-- ================= MAIN HERO SECTION (01 / INDEX) ================= -->
   <section id="hero" class="relative min-h-[calc(100vh-64px)] flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:py-16 overflow-hidden">
