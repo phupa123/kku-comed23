@@ -768,7 +768,7 @@
 
       const result = await window.MultiCloudUploader.upload(fileToUpload, {
         preferredProvider: provider === 'auto' ? 'imgbb' : provider,
-        priorityProviders: provider === 'auto' ? ['imgbb', 'cloudinary'] : [provider],
+        priorityProviders: provider === 'auto' ? ['imgbb', 'cloudinary', 'catbox'] : [provider],
         strictProvider: provider !== 'auto',
         onProgress: (percent) => {
           if (typeof onProgress === 'function') onProgress(percent);

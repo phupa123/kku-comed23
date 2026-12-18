@@ -69,8 +69,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config/supabase_config.js"></script>
   <script src="config/admin_guard.js"></script>
-  <script src="assets/js/multi_uploader.js?v=20261218_realtime_upload"></script>
-  <script src="assets/js/support_engine.js?v=20261218_realtime_upload"></script>
+  <script src="assets/js/multi_uploader.js?v=20261218_upload_fallback"></script>
+  <script src="assets/js/support_engine.js?v=20261218_upload_fallback"></script>
 
   <style>
     body {
@@ -264,7 +264,7 @@
         </div>
         <label for="replyProvider" class="text-xs font-bold text-slate-600">ผู้ให้บริการอัปโหลด</label>
         <select id="replyProvider" class="p-2 rounded-xl border border-slate-300 text-xs bg-white">
-          <option value="auto">อัตโนมัติ</option><option value="catbox">Catbox</option>
+          <option value="auto">อัตโนมัติ (สลับบริการเมื่อไม่สำเร็จ)</option><option value="catbox">Catbox</option>
           <option value="imgbb">ImgBB (รูปภาพ)</option><option value="cloudinary">Cloudinary</option>
         </select>
         <div id="replyMediaList" class="flex flex-wrap gap-2 text-xs"></div>
@@ -386,7 +386,7 @@
           <p class="text-[11px] text-slate-500 mb-1">วางเคอร์เซอร์ในคำตอบก่อนเลือกไฟล์ ระบบจะแทรกสื่อตรงตำแหน่งนั้นตามลำดับไฟล์</p>
           <label for="kbProvider" class="text-xs font-bold text-slate-600">ผู้ให้บริการอัปโหลด</label>
           <select id="kbProvider" class="w-full p-2 mb-2 rounded-xl border border-slate-300 text-xs bg-white">
-            <option value="auto">อัตโนมัติ</option><option value="catbox">Catbox</option>
+            <option value="auto">อัตโนมัติ (สลับบริการเมื่อไม่สำเร็จ)</option><option value="catbox">Catbox</option>
             <option value="imgbb">ImgBB (รูปภาพ)</option><option value="cloudinary">Cloudinary</option>
           </select>
           <p id="kbUploadStatus" role="status" class="text-xs text-slate-600"></p>
