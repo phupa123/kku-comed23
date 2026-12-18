@@ -358,20 +358,9 @@
         onProgress(5, `⚡ โหมดไม่บีบอัดภาพ: กำลังเตรียมไฟล์ต้นฉบับความละเอียด 100%...`, { phase: 'prepare' });
       }
 
-      // Convert compressed File back to Base64 DataURL / clean base64 if needed for providers
-      if (fileObj && isImage && (!base64Clean || fileObj !== fileInput)) {
-        try {
-          const reader = new FileReader();
-          const p = new Promise(resolve => {
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => resolve('');
-          });
-          reader.readAsDataURL(fileObj);
-          const dataUrl = await p;
-          if (dataUrl && dataUrl.includes(',')) {
-            base64Clean = dataUrl.split(',')[1];
-          }
-        } catch(e) {}
+      // Keep binary files as multipart uploads. Data URLs may already contain base64.
+      if (typeof fileInput === 'string' && fileInput.startsWith('data:')) {
+        base64Clean = fileInput.split(',')[1] || '';
       }
 
       // Build Provider Sequence based on Admin Priority & Enabled settings
@@ -603,7 +592,7 @@
                 deleteToken: json.data.delete_url || ''
               });
             } else {
-              reject(new Error(json?.error?.message || `ImgBB upload failed (HTTP ${xhr.status})`));
+              reject(new Error(`ImgBB HTTP ${xhr.status}: ${json?.error?.message || json?.status_txt || 'ตรวจสอบ API key และไฟล์'}`));
             }
           } catch(err) {
             reject(new Error("ImgBB response parse error: " + err.message));
@@ -808,7 +797,7 @@
                 publicId: json.public_id || ''
               });
             } else {
-              const errMsg = json?.error?.message || `Cloudinary rejected with HTTP ${xhr.status}`;
+              const errMsg = `Cloudinary HTTP ${xhr.status}: ${json?.error?.message || 'ตรวจสอบ cloud name และ upload preset'}`;
               reject(new Error(errMsg));
             }
           } catch(err) {

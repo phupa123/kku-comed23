@@ -81,6 +81,11 @@
       this.kbArticles = [...EMBEDDED_KB];
       this.currentTicket = null;
       this.realtimeSub = null;
+      this.realtimeTicketId = null;
+      this.requestedTicketId = null;
+      this.realtimeGeneration = 0;
+      this.realtimeQueue = Promise.resolve();
+      this.realtimeReady = null;
       this.onMessageCallback = null;
       this.isOnline = navigator.onLine;
       this.geminiApiKey = localStorage.getItem('COMED_GEMINI_API_KEY') || '';
@@ -496,26 +501,42 @@
     subscribeTicketMessages(ticketId, onNewMessage) {
       const sb = this.getSupabase();
       if (!sb || !ticketId) return;
+      this.onMessageCallback = onNewMessage;
+      if (this.requestedTicketId === ticketId) return;
+      this.requestedTicketId = ticketId;
+      const generation = ++this.realtimeGeneration;
+      this.realtimeQueue = this.realtimeQueue.catch(() => {}).then(async () => {
+        await this.removeTicketChannel(sb);
+        if (generation !== this.realtimeGeneration) return;
+        let ready;
+        this.realtimeReady = new Promise(resolve => { ready = resolve; });
+        const channel = sb.channel(`ticket_chat_${ticketId}`)
+          .on('postgres_changes', {
+            event: 'INSERT', schema: 'public', table: 'support_messages',
+            filter: `ticket_id=eq.${ticketId}`
+          }, payload => {
+            if (generation === this.realtimeGeneration && typeof this.onMessageCallback === 'function')
+              this.onMessageCallback(payload.new);
+          });
+        this.realtimeSub = channel;
+        this.realtimeTicketId = ticketId;
+        channel.subscribe((status, error) => {
+          if (status === 'SUBSCRIBED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') ready();
+          if (error) console.warn('[SupportEngine] Realtime:', status, error.message);
+        });
+      }).catch(error => console.warn('[SupportEngine] Realtime setup:', error));
+    }
 
-      if (this.realtimeSub) {
-        this.unsubscribe();
-      }
-
-      const channelName = `ticket_chat_${ticketId}`;
-      this.realtimeSub = sb.channel(channelName)
-        .on('postgres_changes', {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'support_messages',
-          filter: `ticket_id=eq.${ticketId}`
-        }, (payload) => {
-          if (typeof onNewMessage === 'function') {
-            onNewMessage(payload.new);
-          }
-        })
-        .subscribe();
-
-      console.log(`[SupportEngine] Realtime subscribed to ${channelName}`);
+    async removeTicketChannel(sb) {
+      const channel = this.realtimeSub;
+      if (!channel) return;
+      const ready = this.realtimeReady;
+      this.realtimeSub = null;
+      this.realtimeTicketId = null;
+      this.realtimeReady = null;
+      // Let an in-flight join settle before removing its channel.
+      if (ready) await Promise.race([ready, new Promise(resolve => setTimeout(resolve, 3000))]);
+      await sb.removeChannel(channel);
     }
 
     /**
@@ -763,11 +784,13 @@
     }
 
     unsubscribe() {
-      if (this.realtimeSub) {
-        const sb = this.getSupabase();
-        if (sb) sb.removeChannel(this.realtimeSub);
-        this.realtimeSub = null;
-      }
+      ++this.realtimeGeneration;
+      this.requestedTicketId = null;
+      this.onMessageCallback = null;
+      const sb = this.getSupabase();
+      if (sb) this.realtimeQueue = this.realtimeQueue.catch(() => {})
+        .then(() => this.removeTicketChannel(sb))
+        .catch(error => console.warn('[SupportEngine] Realtime cleanup:', error));
     }
   }
 

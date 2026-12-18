@@ -67,8 +67,8 @@
   <!-- Supabase JS & Config -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config/supabase_config.js"></script>
-  <script src="assets/js/multi_uploader.js"></script>
-  <script src="assets/js/support_engine.js?v=20261204_v4"></script>
+  <script src="assets/js/multi_uploader.js?v=20261218_realtime_upload"></script>
+  <script src="assets/js/support_engine.js?v=20261218_realtime_upload"></script>
 
   <style>
     /* Cloud White Glassmorphism Design Style */
@@ -1120,7 +1120,7 @@
       }
       window.ComedSupportEngine.subscribeTicketMessages(ticket.id, (newMsg) => {
         if (newMsg.sender_type !== 'user' && typeof appendMessageBubble === 'function') {
-          appendMessageBubble(newMsg.sender_type, newMsg.message, newMsg.attachments || []);
+          appendMessageBubble(newMsg.sender_type, newMsg.sender_name || 'เจ้าหน้าที่ COMED', newMsg.message, newMsg.created_at, null, newMsg.attachments || []);
         }
       });
     }
