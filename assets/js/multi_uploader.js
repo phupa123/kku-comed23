@@ -359,7 +359,7 @@
       }
 
       // Convert compressed File back to Base64 DataURL / clean base64 if needed for providers
-      if (fileObj && (!base64Clean || fileObj !== fileInput)) {
+      if (fileObj && isImage && (!base64Clean || fileObj !== fileInput)) {
         try {
           const reader = new FileReader();
           const p = new Promise(resolve => {

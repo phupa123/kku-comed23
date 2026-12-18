@@ -1400,6 +1400,9 @@
       if (!text) return '';
       let out = String(text ?? '');
 
+      // Videos inserted by the knowledge base editor.
+      out = out.replace(/!\[video:([^\]]*)\]\((https?:\/\/[^\s\)]+)\)/g, (match, name, url) =>
+        `<div class="my-2 rounded-2xl overflow-hidden border border-slate-200 bg-black"><video src="${url}" controls preload="metadata" playsinline class="w-full max-h-64"></video></div>`);
       // 1. Markdown Images: ![alt](url) -> responsive rounded image with shadow & preview
       out = out.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s\)]+)\)/g, (match, alt, url) => {
         return `<div class="my-2.5 rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm bg-slate-50 group">
