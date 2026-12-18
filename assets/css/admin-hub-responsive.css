@@ -1,0 +1,141 @@
+/* Responsive layout for the central Admin Hub. */
+body.hub-page { min-width: 0; }
+.hub-page #adminDashboard { width: 100%; min-width: 0; }
+.hub-page #adminDashboard.hidden,
+.hub-page #loginScreen.hidden,
+.hub-page #modalMaintenanceSettings.hidden,
+.hub-page #hubModulesGrid > .hidden { display: none !important; }
+.hub-page #adminDashboard main {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.hub-page #adminDashboard header > div { gap: 12px; }
+.hub-page #adminDashboard header a,
+.hub-page #adminDashboard header button { min-height: 44px; flex-shrink: 0; }
+.hub-page #hubModulesGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.hub-page #hubModulesGrid > div { min-width: 0; }
+.hub-page #hubModulesGrid a {
+  min-width: 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.hub-page #adminHubSearch { min-height: 44px; font-size: 16px; }
+.hub-page .filter-tab-btn { min-height: 44px; flex-shrink: 0; }
+.hub-page #adminDashboard main button:focus-visible,
+.hub-page #adminDashboard main a:focus-visible,
+.hub-page #adminHubSearch:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+.hub-page #loginScreen {
+  overflow-y: auto;
+  align-items: safe center;
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.hub-page #loginScreen > .hub-glass,
+.hub-page #loginScreen > div:not(.absolute) { flex-shrink: 0; max-width: 100%; }
+.hub-page #modalMaintenanceSettings {
+  align-items: safe center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.hub-page #modalMaintenanceSettings > div { max-width: 100%; }
+
+@media (max-width: 1279px) {
+  .hub-page #hubModulesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .hub-page #hubModulesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-page #adminDashboard main { padding-left: 16px; padding-right: 16px; }
+  .hub-page #adminDashboard header > div { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 640px) {
+  .hub-page #adminDashboard header > div {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .hub-page #adminDashboard header > div > .flex:first-child { gap: 8px; min-width: 0; }
+  .hub-page #adminDashboard header h1 { font-size: 15px; line-height: 1.35; }
+  .hub-page #adminDashboard header > div > .flex:last-child {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .hub-page #adminDashboard header > div > .flex:last-child > a,
+  .hub-page #adminDashboard header > div > .flex:last-child > button {
+    padding: 8px 12px;
+    justify-content: center;
+  }
+  .hub-page #adminDashboard main {
+    padding: 16px 12px max(24px, env(safe-area-inset-bottom));
+  }
+  .hub-page #adminDashboard main > * + * { margin-top: 16px; }
+  .hub-page #adminDashboard main > .hub-glass { padding: 16px; border-radius: 20px; }
+  .hub-page #adminDashboard main .hub-glass > .relative { gap: 16px; }
+  .hub-page #adminDashboard main .hub-glass .grid.grid-cols-2 {
+    width: 100%;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hub-page #adminDashboard main .hub-glass .grid.grid-cols-2 > div { padding: 10px 6px; }
+  .hub-page #adminDashboard main .hub-glass .overflow-x-auto {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 6px;
+  }
+  .hub-page .filter-tab-btn { padding: 8px 10px; }
+  .hub-page #hubModulesGrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hub-page #hubModulesGrid > div { padding: 16px; border-radius: 20px; }
+  .hub-page #hubModulesGrid > div .grid.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .hub-page #adminDashboard main .hub-glass button { min-height: 44px; }
+  .hub-page #adminDashboard main .hub-glass .flex.items-center.gap-2:has(> button) {
+    flex-wrap: wrap;
+  }
+  .hub-page #adminDashboard main .hub-glass .justify-between:has(> button) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hub-page #loginScreen input { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .hub-page #hubModulesGrid > div .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+  .hub-page #adminDashboard header .pulse-live { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-page *, .hub-page *::before, .hub-page *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hub-page .hub-glass-card:hover { transform: none; }
+}
+@media (max-width: 640px) {
+  .hub-page #adminDashboard header { position: relative; }
+  .hub-page #adminDashboard header > div > .flex:first-child > a { flex-shrink: 0; }
+  .hub-page #adminDashboard header > div > .flex:first-child > div { min-width: 0; }
+  .hub-page #adminDashboard header > div > .flex:first-child > div > .flex {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .hub-page #adminDashboard header > div > .flex:last-child { flex-wrap: wrap; }
+  .hub-page #loginScreen > .relative { padding: 16px; }
+  .hub-page #modalMaintenanceSettings form { min-width: 0; }
+  .hub-page #modalMaintenanceSettings input,
+  .hub-page #modalMaintenanceSettings select { font-size: 16px; max-width: 100%; }
+}
+@media (max-height: 500px) {
+  .hub-page #adminDashboard header { position: relative; }
+  .hub-page #loginScreen > .relative { margin-block: auto; }
+}

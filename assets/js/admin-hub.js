@@ -162,7 +162,7 @@ function showDashboard() {
   updateMaintenanceStatusBadge();
   updateLivePageBadges();
 
-  if (typeof gsap !== 'undefined') {
+  if (typeof gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     gsap.fromTo("header", { y: -20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" });
     gsap.fromTo(".hub-card-anim", { y: 25, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08, ease: "power2.out" });
   }
