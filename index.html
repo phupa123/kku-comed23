@@ -519,7 +519,7 @@
         <!-- User Profile & Action System -->
         <div id="userProfileBtnWrap" class="relative flex items-center gap-2">
           <!-- Guest State: Login Button -->
-          <button onclick="openGoogleLoginModal()" id="navUserGuest" class="px-2.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-[#B32B19] via-[#E65A19] to-[#FF7A29] text-white text-[11px] sm:text-xs font-bold font-mono transition shadow-[0_0_20px_rgba(230,90,25,0.4)] hover:scale-105 flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+          <button onclick="window.openGoogleLoginModal?.()" id="navUserGuest" class="px-2.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-[#B32B19] via-[#E65A19] to-[#FF7A29] text-white text-[11px] sm:text-xs font-bold font-mono transition shadow-[0_0_20px_rgba(230,90,25,0.4)] hover:scale-105 flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
             <span>เข้าสู่ระบบ</span>
           </button>
@@ -562,6 +562,10 @@
                 <a href="payment.html" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
                   <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400"></i>
                   <span>สถานะกองทุน &amp; ชำระเงิน</span>
+                </a>
+                <a href="promtpay.html" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
+                  <i data-lucide="qr-code" class="w-3.5 h-3.5 text-[#FF7A29]"></i>
+                  <span>สร้าง QR พร้อมเพย์</span>
                 </a>
                 <a href="storage.html" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/10 transition">
                   <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-400"></i>
@@ -1012,7 +1016,11 @@
           <h2 class="text-2xl sm:text-4xl font-display font-bold text-white mt-1">รายการที่ต้องชำระในขณะนี้</h2>
           <p class="text-xs sm:text-sm text-slate-400 mt-1">ระบบตรวจสอบสถานะการชำระเงินของนักศึกษาแต่ละบุคคลผ่าน Supabase</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="promtpay.html" class="px-4 py-2 rounded-xl bg-[#12162A] border border-[#FF7A29]/50 text-[#FF7A29] text-xs font-mono font-bold hover:bg-[#E65A19]/15 transition flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>สร้าง QR พร้อมเพย์</span>
+          </a>
           <a href="payment.html" class="px-4 py-2 rounded-xl bg-[#E65A19] text-white text-xs font-mono font-bold hover:bg-[#B32B19] transition flex items-center gap-1.5 self-start sm:self-auto">
             <span>เปิดหน้าชำระเงินเต็มจอ</span>
             <span>→</span>

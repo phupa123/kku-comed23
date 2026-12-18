@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1030">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>สร้าง QR พร้อมเพย์ | KKU COMED 23</title>
+  <style>
+    *{box-sizing:border-box} :root{color-scheme:dark;--bg:#0c1030;--card:#171c35;--line:#303653;--text:#f5f6ff;--muted:#b4bad0;--accent:#ff793b}
+    body{margin:0;background:radial-gradient(ellipse at top right,#302039,var(--bg) 55%);color:var(--text);font-family:system-ui,-apple-system,"Sarabun",sans-serif;min-height:100vh}
+    main{max-width:960px;margin:auto;padding:24px 18px 60px} a{color:inherit} nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:40px} nav a{text-decoration:none;color:var(--muted)} .brand{font-weight:800;letter-spacing:.06em}
+    h1{font-size:clamp(2rem,5vw,3.3rem);margin:0 0 8px;line-height:1.2} h2{font-size:1.25rem;margin:0 0 20px} p{line-height:1.6;color:var(--muted)} .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.1em;font-size:.8rem}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px;align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;min-width:0}
+    label{display:block;font-weight:600;margin:16px 0 8px} input,select,button{font:inherit} input,select{width:100%;border:1px solid var(--line);border-radius:12px;background:#10152a;color:var(--text);padding:12px 14px;min-height:48px}
+    button{border:1px solid var(--line);border-radius:12px;background:#242a46;color:var(--text);padding:11px 15px;cursor:pointer;font-weight:650} button:hover:not(:disabled){border-color:var(--accent)} button:disabled{opacity:.45;cursor:not-allowed}
+    :focus-visible{outline:3px solid #ff985f;outline-offset:3px}.primary{background:var(--accent);border:0;color:#20110a;width:100%;margin-top:24px}
+    small{display:block;color:var(--muted);line-height:1.5;margin-top:7px}.error{color:#ffb2a8;min-height:1.5em;margin:10px 0 0}
+    .preview{text-align:center}.placeholder{display:grid;place-items:center;min-height:220px;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+    .qr-image{display:block;width:100%;max-width:320px;margin:auto;background:white;border-radius:12px;image-rendering:pixelated}
+    .amount{font-size:1.65rem;font-weight:800;margin:12px 0 2px}.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}.actions button{flex:1 1 auto}
+    [hidden]{display:none!important} dialog{width:min(94vw,850px);max-width:none;max-height:94vh;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);padding:16px} dialog::backdrop{background:#050715d9}
+    .modal-head,.zoom-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}.modal-head h2{margin:0}.zoom-controls{margin-top:12px}.zoom-controls input{width:auto;flex:1;min-width:0;padding:0}
+    .viewer{overflow:auto;max-height:65vh;background:white;border-radius:10px;margin-top:12px;text-align:center}.viewer img{display:block;margin:auto;image-rendering:pixelated}
+    @media(max-width:680px){.grid{grid-template-columns:1fr}.card{padding:18px}nav{margin-bottom:25px}}
+    :root{--bg:#070914;--card:rgba(18,22,42,.82);--line:#242a4a;--accent:#ff7a29}
+    body{font-family:"Plus Jakarta Sans","Sarabun",system-ui,sans-serif;background:radial-gradient(ellipse at 95% 0%,rgba(230,90,25,.19),transparent 38%),radial-gradient(ellipse at 0% 30%,#151c42,transparent 50%),#070914}
+    main{position:relative} nav{padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:rgba(12,16,48,.7);backdrop-filter:blur(16px)}
+    .brand,.eyebrow,h1{font-family:"Space Grotesk","Sarabun",system-ui,sans-serif}
+    .brand{background:linear-gradient(90deg,#ff7a29,#ffb35b);background-clip:text;color:transparent}
+    .card{position:relative;overflow:hidden;backdrop-filter:blur(18px);box-shadow:0 16px 45px #0003;animation:appear .45s ease both}
+    .card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#b32b19,#e65a19,#ffb34e);opacity:.8}
+    .primary{background:linear-gradient(110deg,#b32b19,#e65a19,#ff7a29);color:white;box-shadow:0 5px 22px #e65a1944;transition:transform .2s,box-shadow .2s}
+    .primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 25px #e65a1966}
+    input,select{transition:border-color .2s,box-shadow .2s}
+    input[aria-invalid="true"]{border-color:#ff626e;box-shadow:0 0 0 3px #ff526326;background:#29151f}
+    .field-error{display:block;color:#ff8993;font-size:.85rem;margin-top:6px;animation:appear .2s ease}
+    .loading{min-height:220px;display:grid;align-content:center;justify-items:center;gap:16px;color:var(--accent);border:1px solid var(--line);border-radius:16px}
+    .spinner{width:48px;height:48px;border:3px solid #e65a1933;border-top-color:var(--accent);border-right-color:#ffb34e;border-radius:50%;animation:spin .8s linear infinite;box-shadow:0 0 20px #e65a1933}
+    #result:not([hidden]){animation:appear .4s ease both}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+<main>
+  <nav><a href="index.html">← กลับหน้าหลัก</a><span class="brand">KKU COMED 23</span></nav>
+  <header><div class="eyebrow">PROMPTPAY</div><h1>สร้าง QR พร้อมเพย์</h1><p>ระบุผู้รับและจำนวนเงิน เพื่อให้ผู้สแกนเห็นยอดที่กำหนดในแอปธนาคาร</p></header>
+  <div class="grid">
+    <section class="card">
+      <h2>ข้อมูลรับเงิน</h2>
+      <form id="form" novalidate>
+        <label for="type">ประเภทผู้รับ</label>
+        <select id="type"><option value="phone">เบอร์โทรศัพท์พร้อมเพย์</option><option value="id">เลขบัตรประชาชน</option></select>
+        <label for="target" id="target-label">เบอร์โทรศัพท์</label>
+        <input id="target" inputmode="numeric" autocomplete="off" placeholder="000-000-0000" required>
+        <span class="field-error" id="target-error" hidden></span>
+        <small id="hint">ใช้เบอร์ที่ลงทะเบียนพร้อมเพย์ 10 หลัก</small>
+        <label for="amount">จำนวนเงิน (บาท)</label>
+        <input id="amount" inputmode="decimal" type="text" autocomplete="off" placeholder="เช่น 100.00" required>
+        <span class="field-error" id="amount-error" hidden></span>
+        <small>ยอดเงินจะถูกบันทึกใน QR ให้ตรวจสอบข้อมูลก่อนแชร์</small>
+        <p class="error" id="error" role="alert"></p>
+        <button class="primary" id="generate" type="submit">สร้าง QR Code</button>
+      </form>
+      <p><small>ข้อมูลประมวลผลในเบราว์เซอร์ โปรดหลีกเลี่ยงการแชร์ภาพให้ผู้ที่ไม่เกี่ยวข้อง</small></p>
+    </section>
+    <section class="card preview" aria-live="polite">
+      <h2>ภาพ QR พร้อมเพย์</h2>
+      <div id="empty" class="placeholder">กรอกข้อมูลแล้วกดสร้าง QR Code</div>
+      <div id="loading" class="loading" role="status" hidden><div class="spinner"></div><span>กำลังสร้าง QR Code…</span></div>
+      <div id="result" hidden>
+        <img id="qr" class="qr-image" alt="QR พร้อมเพย์สำหรับยอดที่ระบุ">
+        <div class="amount" id="shown-amount"></div>
+        <div id="recipient"></div>
+      </div>
+      <div class="actions">
+        <button id="open" disabled>เปิดภาพเต็ม / ซูม</button>
+        <button id="save" disabled>บันทึก PNG</button>
+        <button id="share" disabled>แชร์ไฟล์ QR</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="dialog">
+  <div class="modal-head"><h2>ภาพ QR Code</h2><button id="close">ปิด</button></div>
+  <div class="viewer"><img id="large" alt="ภาพ QR พร้อมเพย์ขนาดใหญ่"></div>
+  <div class="zoom-controls"><button id="minus" aria-label="ย่อ">−</button><input id="zoom" type="range" min="50" max="300" value="100" aria-label="ขนาดภาพ"><button id="plus" aria-label="ขยาย">+</button><span id="percent">100%</span></div>
+  <div class="actions"><button id="fullscreen">เต็มหน้าจอ</button><button id="modal-save">บันทึก PNG</button></div>
+</dialog>
+<div id="encoder" hidden></div>
+<script src="assets/js/qrcode.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  let imageUrl = '', imageBlob = null, generation = 0;
+  const field = (tag, value) => tag + String(value.length).padStart(2,'0') + value;
+  function crc16(text) {
+    let crc = 0xffff;
+    for (let i=0;i<text.length;i++) {
+      crc ^= text.charCodeAt(i)<<8;
+      for(let j=0;j<8;j++) crc = (crc & 0x8000) ? ((crc<<1)^0x1021)&0xffff : (crc<<1)&0xffff;
+    }
+    return crc.toString(16).toUpperCase().padStart(4,'0');
+  }
+  function validId(s) {
+    if (!/^\d{13}$/.test(s)) return false;
+    let sum=0;
+    for(let i=0;i<12;i++) sum += Number(s[i])*(13-i);
+    return (11-sum%11)%10 === Number(s[12]);
+  }
+  function payload(type, target, amount) {
+    const proxy = type === 'phone' ? field('01','0066'+target.slice(1)) : field('02',target);
+    const merchant = field('00','A000000677010111') + proxy;
+    const data = field('00','01') + field('01','12') + field('29',merchant) +
+      field('53','764') + field('54',amount) + field('58','TH') + '6304';
+    return data + crc16(data);
+  }
+  function clearResult() {
+    generation++;
+    el('loading').hidden=true; el('generate').disabled=false; el('generate').textContent='สร้าง QR Code';
+    imageUrl=''; imageBlob=null;
+    el('result').hidden=true; el('empty').hidden=false;
+    ['open','save','share'].forEach(id=>el(id).disabled=true);
+    el('notice').textContent='';
+    if(el('dialog').open) el('dialog').close();
+  }
+  function fieldError(id, message='') {
+    const input=el(id), label=el(id+'-error');
+    input.setAttribute('aria-invalid',message?'true':'false');
+    input.setAttribute('aria-describedby',id==='target'?'target-error hint':'amount-error');
+    label.textContent=message; label.hidden=!message;
+  }
+  function changeType() {
+    const phone=el('type').value==='phone';
+    el('target-label').textContent=phone?'เบอร์โทรศัพท์':'เลขบัตรประชาชน';
+    el('target').placeholder=phone?'000-000-0000':'X-XXXX-XXXXX-XX-X';
+    el('hint').textContent=phone?'ใช้เบอร์ที่ลงทะเบียนพร้อมเพย์ 10 หลัก':'ใช้เลขบัตรประชาชน 13 หลักที่ผูกพร้อมเพย์';
+    el('target').value=''; el('target').maxLength=phone?12:17;
+    fieldError('target'); el('error').textContent=''; clearResult();
+  }
+  el('type').addEventListener('change',changeType);
+  const targetInput = el('target');
+  function formatTarget(value, type) {
+    const digits=value.replace(/\D/g,'').slice(0,type==='phone'?10:13);
+    const sizes=type==='phone'?[3,3,4]:[1,4,5,2,1];
+    const parts=[]; let offset=0;
+    for(const size of sizes) {
+      if(offset>=digits.length) break;
+      parts.push(digits.slice(offset,offset+size)); offset+=size;
+    }
+    return parts.join('-');
+  }
+  function caretAfterDigits(value, count) {
+    if(count<=0) return 0;
+    let seen=0;
+    for(let i=0;i<value.length;i++) {
+      if(/\d/.test(value[i]) && ++seen===count) return i+1;
+    }
+    return value.length;
+  }
+  targetInput.addEventListener('input',()=>{
+    const before=targetInput.value;
+    const digitPosition=before.slice(0,targetInput.selectionStart ?? before.length).replace(/\D/g,'').length;
+    const digits=before.replace(/\D/g,'');
+    // A leading zero identifies a Thai mobile number.
+    const inferred=digits ? (digits[0]==='0'?'phone':'id') : el('type').value;
+    if(inferred!==el('type').value) {
+      el('type').value=inferred;
+      el('target-label').textContent=inferred==='phone'?'เบอร์โทรศัพท์':'เลขบัตรประชาชน';
+      targetInput.placeholder=inferred==='phone'?'000-000-0000':'X-XXXX-XXXXX-XX-X';
+
+      el('hint').textContent=inferred==='phone'?'ใช้เบอร์ที่ลงทะเบียนพร้อมเพย์ 10 หลัก':'ใช้เลขบัตรประชาชน 13 หลักที่ผูกพร้อมเพย์';
+    }
+    targetInput.value=formatTarget(digits,inferred);
+    const pos=caretAfterDigits(targetInput.value,digitPosition);
+    targetInput.setSelectionRange(pos,pos);
+    clearResult();fieldError('target');el('error').textContent='';
+  });
+  targetInput.addEventListener('keydown',event=>{
+    const start=targetInput.selectionStart, end=targetInput.selectionEnd;
+    if(start!==end) return;
+    const value=targetInput.value;
+    if(event.key==='Backspace' && start>0 && value[start-1]==='-') {
+      event.preventDefault();
+      targetInput.setSelectionRange(start-2,start);
+      document.execCommand('delete');
+    } else if(event.key==='Delete' && value[start]==='-') {
+      event.preventDefault();
+      targetInput.setSelectionRange(start,start+2);
+      document.execCommand('delete');
+    }
+  });
+  el('amount').addEventListener('input',()=>{clearResult();fieldError('amount');el('error').textContent='';});
+  ['target','amount'].forEach(id=>el(id).addEventListener('blur',()=>{
+    if(!el(id).value.trim()) fieldError(id,id==='target'?'กรุณากรอกข้อมูลผู้รับ':'กรุณากรอกจำนวนเงิน');
+  }));
+  el('form').addEventListener('submit',async event=>{
+    event.preventDefault(); clearResult();
+    const run=generation, type=el('type').value;
+    const raw=el('target').value.trim();
+    const target=raw.replace(/[\s-]/g,'');
+    const amountRaw=el('amount').value.trim();
+    const targetError=(type==='phone' ? !/^0[689]\d{8}$/.test(target) : !validId(target))
+      ? (type==='phone'?'กรุณากรอกเบอร์มือถือไทย 10 หลักให้ถูกต้อง':'กรุณากรอกเลขบัตรประชาชน 13 หลักให้ถูกต้อง') : '';
+    const amountError=(!/^\d{1,10}(\.\d{1,2})?$/.test(amountRaw) || Number(amountRaw)<=0 || Number(amountRaw)>9999999999.99)
+      ? 'กรุณากรอกจำนวนเงินมากกว่า 0 และทศนิยมไม่เกิน 2 ตำแหน่ง' : '';
+    fieldError('target',targetError); fieldError('amount',amountError);
+    if(targetError || amountError){el(targetError?'target':'amount').focus();return;}
+    el('error').textContent='';
+    el('empty').hidden=true; el('loading').hidden=false;
+    el('generate').disabled=true; el('generate').textContent='กำลังสร้าง QR Code…';
+    // Allow the loading state to paint before generating the image.
+    await new Promise(resolve=>setTimeout(resolve,600));
+    if(run!==generation) return;
+    try {
+      const amount=Number(amountRaw).toFixed(2);
+      if(typeof QRCode==='undefined') throw new Error('QR library unavailable');
+      const holder=el('encoder'); holder.replaceChildren();
+      const qr=new QRCode(holder,{text:payload(type,target,amount),width:256,height:256,correctLevel:QRCode.CorrectLevel.M});
+      const model=qr._oQRCode, count=model.getModuleCount(), quiet=4, scale=16;
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=(count+quiet*2)*scale;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='#000';
+      for(let r=0;r<count;r++) for(let c=0;c<count;c++)
+        if(model.isDark(r,c)) ctx.fillRect((c+quiet)*scale,(r+quiet)*scale,scale,scale);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob) throw new Error('PNG unavailable');
+      if(run!==generation) return;
+      imageUrl=canvas.toDataURL('image/png'); imageBlob=blob;
+      el('qr').src=imageUrl;
+      el('shown-amount').textContent=Number(amount).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})+' บาท';
+      el('recipient').textContent='ผู้รับ '+(type==='phone'?target.slice(0,3)+'•••'+target.slice(-4):'•••••••••'+target.slice(-4));
+      el('empty').hidden=true;el('result').hidden=false;
+      ['open','save','share'].forEach(id=>el(id).disabled=false);
+      el('error').textContent='';
+    } catch(e){
+      if(run===generation){el('error').textContent='สร้าง QR ไม่สำเร็จ กรุณาลองอีกครั้ง';el('empty').hidden=false;}
+    } finally {
+      if(run===generation){el('loading').hidden=true;el('generate').disabled=false;el('generate').textContent='สร้าง QR Code';}
+    }
+  });
+  function save() {
+    if(!imageUrl) return;
+    const a=document.createElement('a');a.href=imageUrl;a.download='promptpay-qr.png';document.body.append(a);a.click();a.remove();
+  }
+  el('save').onclick=save;el('modal-save').onclick=save;
+  el('share').onclick=async()=>{
+    if(!imageBlob) return;
+    const file=new File([imageBlob],'promptpay-qr.png',{type:'image/png'});
+    if(!navigator.canShare || !navigator.canShare({files:[file]})){
+      el('notice').textContent='อุปกรณ์นี้ไม่รองรับการแชร์ไฟล์โดยตรง กรุณาบันทึก PNG แล้วแชร์ไฟล์';return;
+    }
+    try{await navigator.share({files:[file],title:'QR พร้อมเพย์'});}
+    catch(e){if(e.name!=='AbortError') el('notice').textContent='แชร์ไม่สำเร็จ กรุณาบันทึก PNG แล้วแชร์ไฟล์';}
+  };
+  function zoom(value){
+    const v=Math.max(50,Math.min(300,Number(value)));
+    el('zoom').value=v;el('percent').textContent=v+'%';
+    el('large').style.width=(320*v/100)+'px';
+  }
+  el('open').onclick=()=>{el('large').src=imageUrl;zoom(100);el('dialog').showModal();};
+  el('close').onclick=()=>el('dialog').close();
+  el('zoom').oninput=e=>zoom(e.target.value);
+  el('minus').onclick=()=>zoom(Number(el('zoom').value)-25);
+  el('plus').onclick=()=>zoom(Number(el('zoom').value)+25);
+  el('fullscreen').onclick=async()=>{
+    try{
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else if(el('dialog').requestFullscreen) await el('dialog').requestFullscreen();
+      else el('fullscreen').textContent='แสดงภาพในหน้าต่างนี้';
+    }catch(e){el('fullscreen').textContent='แสดงภาพในหน้าต่างนี้';}
+  };
+  el('dialog').addEventListener('close',()=>{if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});});
+})();
+</script>
+</body>
+</html>
