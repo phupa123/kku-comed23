@@ -734,7 +734,7 @@
      * อัปโหลดไฟล์สื่อ (ภาพ / วิดีโอ / คลิปเสียง) ผ่าน MultiCloudUploader
      * จัดลำดับความสำคัญ: 1. Catbox.moe -> 2. ImgBB -> 3. Cloudinary (ท้ายสุด)
      */
-    async uploadMediaAttachment(file, onProgress) {
+    async uploadMediaAttachment(file, onProgress, provider = 'auto') {
       if (!window.MultiCloudUploader) {
         throw new Error("MultiCloudUploader script is not loaded.");
       }
@@ -746,8 +746,9 @@
       }
 
       const result = await window.MultiCloudUploader.upload(fileToUpload, {
-        preferredProvider: 'imgbb',
-        priorityProviders: ['imgbb', 'cloudinary'],
+        preferredProvider: provider === 'auto' ? 'imgbb' : provider,
+        priorityProviders: provider === 'auto' ? ['imgbb', 'cloudinary'] : [provider],
+        strictProvider: provider !== 'auto',
         onProgress: (percent) => {
           if (typeof onProgress === 'function') onProgress(percent);
         }

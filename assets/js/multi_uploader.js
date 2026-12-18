@@ -404,7 +404,11 @@
       // ถ้าเป็นไฟล์วิดีโอ หรือไม่ใช่รูปภาพ: กรอง ImgBB และ FreeImage ออก เพราะรับเฉพาะรูปภาพ
       // สำหรับไฟล์ขนาดใหญ่มาก (> 25MB หรือ วิดีโอ) ให้สลับเอา Cloudinary ขึ้นเป็นอันดับหนึ่งทันที
       // เพราะ Cloudinary รองรับ direct chunked stream จากเบราว์เซอร์ตรง ไม่ติดขีดจำกัด 100MB body ของ Cloudflare Worker
-      if (isVideoOrNonImage) {
+      if (options.strictProvider) {
+        if (!['catbox','imgbb','cloudinary'].includes(preferred)) throw new Error('ไม่รองรับผู้ให้บริการที่เลือก');
+        if (isVideoOrNonImage && preferred==='imgbb') throw new Error('ImgBB รองรับเฉพาะรูปภาพ');
+        providers=[preferred];
+      } else if (isVideoOrNonImage) {
         providers = providers.filter(p => p !== 'imgbb' && p !== 'freeimage');
         if (fileObj.size > 25 * 1024 * 1024) {
           // ไฟล์ใหญ่กว่า 25MB: Cloudinary ก่อน แล้วค่อย Catbox สำรอง
